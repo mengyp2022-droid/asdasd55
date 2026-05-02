@@ -230,16 +230,10 @@ type gopayRedirectResult struct {
 func main() {
 	config = loadAppConfig()
 
-	// 作者声明：启动日志、前端页面、说明页和 health 响应都会展示同一份声明。
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/health", handleHealth)
 	mux.HandleFunc("/api/checkout", handleCheckout)
 	mux.HandleFunc("/api/checkout/start", handleCheckout)
-	mux.HandleFunc("/api/gopay/otp", handleGopayOTP)
-	mux.HandleFunc("/api/gopay/pin", handleGopayPIN)
-	mux.HandleFunc("/api/checkout/approve", handleLocalCheckoutApprove)
-	mux.HandleFunc("/backend-api/payments/checkout/approve", handleLocalCheckoutApprove)
-	mux.HandleFunc("/api/proxy-test", handleProxyTest)
 	mux.Handle("/", noCache(http.FileServer(http.Dir("web"))))
 
 	server := &http.Server{

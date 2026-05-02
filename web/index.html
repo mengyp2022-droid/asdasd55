@@ -1,0 +1,231 @@
+<!doctype html>
+<!-- 作者微信:cian0318 | 仅供学习交流，不可用于其他用途 | 删作者信息，愿你以后写的代码全是 BUG -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="author" content="微信:cian0318">
+    <meta name="description" content="仅供学习交流，不可用于其他用途">
+    <title>支付控制台</title>
+    <link rel="stylesheet" href="/styles.css?v=20260502e">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="workspace">
+        <div class="panel form-panel">
+          <div class="panel-head">
+            <div>
+              <h1>支付控制台</h1>
+              <p class="panel-subtitle">初始化账单并生成可直接打开的 OpenAI 长链接</p>
+            </div>
+            <div class="head-actions">
+              <a class="help-link" href="/readme.html" target="_blank" rel="noreferrer">查看工作原理</a>
+              <span id="healthBadge" class="badge">检测中</span>
+            </div>
+          </div>
+
+          <form id="checkoutForm" autocomplete="off">
+            <label class="field-block">
+              <span>访问令牌</span>
+              <textarea id="token" name="token" rows="4" placeholder="粘贴 token"></textarea>
+              <small class="field-hint">支持直接粘贴 JWT，或整份 <code>/api/auth/session</code> JSON，系统会自动提取 <code>accessToken</code>。</small>
+            </label>
+
+            <details class="section-box">
+              <summary class="section-title">
+                <span>ChatGPT 会话</span>
+                <small>403 时填写</small>
+              </summary>
+              <label>
+                <span>Cookie</span>
+                <textarea id="checkoutCookie" name="checkout_cookie" rows="3" placeholder="粘贴 chatgpt.com 当前会话 Cookie"></textarea>
+                <small class="field-hint">仅随 checkout/approve 请求转发给 chatgpt.com，不会显示在运行状态里。</small>
+              </label>
+              <label>
+                <span>User-Agent</span>
+                <input id="checkoutUserAgent" name="checkout_user_agent" placeholder="可选，留空使用默认浏览器 UA">
+              </label>
+            </details>
+
+            <input id="planName" name="plan_name" type="hidden" value="chatgptplusplan">
+            <input id="entryPoint" name="entry_point" type="hidden" value="all_plans_pricing_modal">
+            <input id="country" name="country" type="hidden" value="ID">
+            <input id="currency" name="currency" type="hidden" value="IDR">
+            <input id="promoCampaignId" name="promo_campaign_id" type="hidden" value="plus-1-month-free">
+            <input id="customerEmail" name="customer_email" type="hidden">
+
+            <div class="section-box">
+              <div class="section-title">
+                <span>GoPay 手机</span>
+                <small>必填</small>
+              </div>
+              <div class="grid">
+                <label>
+                  <span>区号</span>
+                  <input id="gopayCountryCode" name="gopay_country_code" value="86">
+                </label>
+                <label>
+                  <span>手机号</span>
+                  <input id="gopayPhoneNumber" name="gopay_phone_number" inputmode="tel" placeholder="1888888888">
+                </label>
+              </div>
+            </div>
+
+            <div class="section-box focus-box">
+              <div class="section-title">
+                <span>验证</span>
+                <small id="flowState">就绪</small>
+              </div>
+              <div class="summary flow-summary">
+                <div>
+                  <span class="metric-label">Reference</span>
+                  <strong id="referenceText">-</strong>
+                </div>
+                <div>
+                  <span class="metric-label">Challenge</span>
+                  <strong id="challengeText">-</strong>
+                </div>
+              </div>
+              <label>
+                <span>OTP 通道</span>
+                <select id="gopayOtpChannel" name="gopay_otp_channel" aria-label="OTP 通道">
+                  <option value="sms" selected>SMS 短信</option>
+                  <option value="whatsapp">WhatsApp</option>
+                </select>
+              </label>
+              <label>
+                <span>OTP</span>
+                <input id="gopayOtp" name="gopay_otp" inputmode="numeric" placeholder="123456">
+                <small class="field-hint">选择 SMS 或 WhatsApp 后初始化账单，按对应通道收到的验证码填写。</small>
+              </label>
+              <label>
+                <span>PIN</span>
+                <input id="gopayPin" name="gopay_pin" inputmode="numeric" placeholder="123456">
+              </label>
+            </div>
+
+            <details class="section-box">
+              <summary class="section-title">
+                <span>代理</span>
+                <small>可选</small>
+              </summary>
+              <div class="proxy-grid">
+                <label>
+                  <span>类型</span>
+                  <select id="proxyType" aria-label="代理类型">
+                    <option value="direct">direct</option>
+                    <option value="http">http</option>
+                    <option value="socks5">socks5</option>
+                  </select>
+                </label>
+                <label>
+                  <span>地址</span>
+                  <input id="proxyUrl" name="proxy_url" placeholder="http://127.0.0.1:7890">
+                </label>
+              </div>
+            </details>
+
+            <details class="section-box">
+              <summary class="section-title">
+                <span>地理位置</span>
+                <small>默认值</small>
+              </summary>
+              <div class="grid">
+                <label>
+                  <span>国家</span>
+                  <input id="taxCountry" name="tax_country" maxlength="2" value="US">
+                </label>
+                <label>
+                  <span>州</span>
+                  <input id="taxState" name="tax_state" maxlength="2" value="AR">
+                </label>
+                <label>
+                  <span>城市</span>
+                  <input id="taxCity" name="tax_city" value="Jonesboro">
+                </label>
+                <label>
+                  <span>邮编</span>
+                  <input id="taxPostalCode" name="tax_postal_code" value="72401">
+                </label>
+              </div>
+              <label>
+                <span>地址</span>
+                <input id="taxLine1" name="tax_line1" value="1208 Oakdale Street">
+              </label>
+            </details>
+
+            <input id="couponFromQuery" type="checkbox" hidden checked>
+            <select id="checkoutUIMode" aria-label="Checkout UI mode" hidden>
+              <option value="hosted" selected>hosted</option>
+            </select>
+
+            <div class="toolbar">
+              <button id="submitButton" type="submit">生成支付链接</button>
+            </div>
+
+            <div class="step-actions">
+              <button id="otpButton" class="secondary-button" type="button" disabled>验证 OTP</button>
+              <button id="pinButton" class="secondary-button" type="button" disabled>验证 PIN</button>
+            </div>
+
+            <button id="proxyTestButton" class="ghost-button" type="button">测试代理</button>
+          </form>
+        </div>
+
+        <div class="panel result-panel">
+          <div class="panel-head">
+            <h2>运行状态</h2>
+            <span id="latency" class="badge neutral">空闲</span>
+          </div>
+
+          <div id="summary" class="summary">
+            <div>
+              <span class="metric-label">状态</span>
+              <strong id="statusText">空闲</strong>
+            </div>
+            <div>
+              <span class="metric-label">Session</span>
+              <strong id="sessionText">-</strong>
+            </div>
+            <div>
+              <span class="metric-label">代理</span>
+              <strong id="proxyText">direct</strong>
+            </div>
+          </div>
+
+          <div id="finalStatus" class="final-status">
+            <div>
+              <span class="metric-label">下一步</span>
+              <strong id="finalTransactionText">-</strong>
+            </div>
+            <div>
+              <span class="metric-label">支付链接</span>
+              <a id="checkoutUrlLink" class="checkout-link" href="#" target="_blank" rel="noreferrer" hidden>打开链接</a>
+              <button id="copyCheckoutLinkButton" class="copy-button" type="button" hidden>复制链接</button>
+            </div>
+            <div>
+              <span class="metric-label">域名</span>
+              <strong id="finalSettlementText">-</strong>
+            </div>
+          </div>
+
+          <pre id="output">{}</pre>
+        </div>
+      </section>
+
+    </main>
+
+    <div id="introModal" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+        <h2 id="introTitle">查看使用说明？</h2>
+        <p>说明页包含网站工作原理、协议流程和各步骤返回状态。首次使用建议先看一遍。</p>
+        <div class="modal-actions">
+          <button id="introOpenButton" type="button">查看说明</button>
+          <button id="introCloseButton" class="secondary-button" type="button">稍后再看</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js?v=20260502e"></script>
+  </body>
+</html>

@@ -1,11 +1,4 @@
 const form = document.querySelector("#checkoutForm");
-// 作者微信:cian0318
-// 本前端仅供学习交流，不可用于其他用途。
-// 转载请保留作者信息；如果删掉作者信息，愿你以后写的代码全是 BUG。
-const authorNotice = "作者微信:cian0318 仅供学习交流，不可用于其他用途";
-const repostNotice = "转载请保留作者信息；如果删除作者信息，愿你以后写的代码全是 BUG。";
-console.info(authorNotice);
-console.info(repostNotice);
 const submitButton = document.querySelector("#submitButton");
 const otpButton = document.querySelector("#otpButton");
 const pinButton = document.querySelector("#pinButton");

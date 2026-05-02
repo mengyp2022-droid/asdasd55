@@ -1,10 +1,5 @@
 package main
 
-// 作者微信:cian0318
-// 本项目仅供学习交流，不可用于其他用途。
-// 转载或二次分发请保留作者信息；如果删掉作者信息，愿你以后写的代码全是 BUG。
-// Author notice is intentionally kept near the package entry so it is visible
-// when reading or maintaining the server code.
 import (
 	"bytes"
 	"context"
@@ -42,13 +37,6 @@ type appConfig struct {
 }
 
 var config appConfig
-
-const (
-	authorWechat = "cian0318"
-	usageNotice  = "仅供学习交流，不可用于其他用途"
-	repostNotice = "转载请保留作者信息；如果删掉作者信息，愿你以后写的代码全是 BUG"
-	authorNotice = "作者微信:" + authorWechat + " " + usageNotice
-)
 
 type checkoutRequest struct {
 	Token           string          `json:"token"`
@@ -260,9 +248,6 @@ func main() {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	// 控制台声明：方便运行二进制时第一时间看到作者与用途限制。
-	log.Println(authorNotice)
-	log.Println(repostNotice)
 	log.Println("server started: http://localhost:18473")
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
@@ -285,11 +270,8 @@ func handleHealth(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{
-		"status":        "ok",
-		"time":          time.Now().Format(time.RFC3339),
-		"author_wechat": authorWechat,
-		"notice":        usageNotice,
-		"repost_notice": repostNotice,
+		"status": "ok",
+		"time":   time.Now().Format(time.RFC3339),
 	})
 }
 
